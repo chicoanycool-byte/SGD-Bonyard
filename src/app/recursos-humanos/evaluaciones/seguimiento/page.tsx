@@ -113,12 +113,14 @@ export default async function SeguimientoPage({
   const proceso = acciones.filter((a) => a.estatus === 'en_proceso').length
   const vencidas = acciones.filter(vencida).length
   const cerradas = acciones.filter((a) => a.estatus === 'cerrada').length
-  const sinRetro = asigs.filter((a) => {
+  const conAcciones = new Set(acciones.map((x) => x.asignacion_id))
+  const sinRetro = asigs.filter((a) => conAcciones.has(a.id)).filter((a) => {
     const r = retros.get(a.id)
     return !(r && r.firma_colaborador && r.firma_evaluador && r.firma_rrhh)
   }).length
 
   const personas = asigs.filter((a) => {
+    if (!conAcciones.has(a.id)) return false
     if (verTodas) return true
     const r = retros.get(a.id)
     const retroCompleta = r && r.firma_colaborador && r.firma_evaluador && r.firma_rrhh
@@ -145,7 +147,7 @@ export default async function SeguimientoPage({
               href={RUTA + '?' + (sel ? 'campana=' + sel.id + '&' : '') + (verTodas ? '' : 'ver=todas')}
               className="rounded-md bg-white px-3 py-1.5 text-[12px] text-by-gray-light"
             >
-              {verTodas ? 'Ver solo pendientes' : 'Ver todas'}
+              {verTodas ? 'Ver solo pendientes' : 'Ver también las cerradas'}
             </Link>
           </div>
         </div>
@@ -162,7 +164,7 @@ export default async function SeguimientoPage({
         </div>
 
         {personas.length === 0 && (
-          <div className="rounded-xl border border-black/5 bg-white p-5 text-[12.5px] text-by-gray-light">No hay seguimientos pendientes.</div>
+          <div className="rounded-xl border border-black/5 bg-white p-5 text-[12.5px] text-by-gray-light">No hay evaluaciones que requieran seguimiento.</div>
         )}
 
         {personas.map((p) => {
