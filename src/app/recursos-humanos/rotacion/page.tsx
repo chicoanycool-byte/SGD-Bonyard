@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import AppShell from '@/components/AppShell'
+import KpiCard from '@/components/ui/KpiCard'
 import { requerirUsuario } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 
@@ -54,7 +55,7 @@ export default async function RotacionPage({
     <AppShell nombre={quien.nombre} rol={quien.rol} usuarioId={quien.id} activo="/recursos-humanos/rotacion">
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[14px] font-medium text-by-gray-dark">FSG-06 Indicador de rotación de personal</p>
+          <p className="text-[14px] font-medium text-by-gray-dark">Indicador de rotación de personal</p>
           <div className="flex gap-2">
             {anios.map((a) => (
               <Link
@@ -80,21 +81,19 @@ export default async function RotacionPage({
         {todos.length > 0 && (
           <>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {[
-                { t: 'Meta mensual', v: '≤ ' + META * 100 + '%' },
-                { t: 'Bajas en ' + anio, v: String(bajasAnio) },
-                { t: 'Plantilla promedio', v: promedioAnio.toFixed(1) },
-                { t: 'Rotación acumulada', v: rotacionAcum.toFixed(1) + '%' },
-              ].map((k) => (
-                <div key={k.t} className="rounded-xl border border-black/5 bg-white p-4">
-                  <p className="text-[11px] uppercase tracking-wide text-by-gray-light">{k.t}</p>
-                  <p className="mt-1 text-[22px] font-semibold text-by-gray-dark">{k.v}</p>
-                </div>
-              ))}
+              <KpiCard titulo="Meta mensual" valor={'≤ ' + META * 100 + '%'} detalle="rotación máxima aceptable" tono="teal" />
+              <KpiCard titulo={'Bajas en ' + anio} valor={String(bajasAnio)} detalle="en meses medidos" tono="dark" />
+              <KpiCard titulo="Plantilla promedio" valor={promedioAnio.toFixed(1)} detalle="personas en el año" tono="green" />
+              <KpiCard
+                titulo="Rotación acumulada"
+                valor={rotacionAcum.toFixed(1) + '%'}
+                detalle="bajas entre plantilla promedio"
+                tono={rotacionAcum > META * 100 ? 'red' : 'violet'}
+              />
             </div>
 
-            <div className="rounded-xl border border-black/5 bg-white p-4">
-              <p className="mb-3 text-[13px] font-medium text-by-gray-dark">Rotación mensual vs meta</p>
+            <div className="rounded-xl border border-[#2296ad]/30 bg-gradient-to-b from-[#2296ad]/10 to-white p-4 shadow-sm">
+              <p className="mb-3 text-[13px] font-semibold text-[#142e2b]">Rotación mensual vs meta</p>
               <div className="relative flex h-44 items-end gap-2 border-b border-black/10">
                 <div
                   className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-red-400"
@@ -126,7 +125,7 @@ export default async function RotacionPage({
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-black/5 bg-white">
+            <div className="overflow-x-auto rounded-xl border border-[#3fae7a]/30 bg-white shadow-sm">
               <table className="w-full text-[12.5px]">
                 <thead>
                   <tr className="border-b border-black/5 text-left text-[11px] uppercase tracking-wide text-by-gray">
