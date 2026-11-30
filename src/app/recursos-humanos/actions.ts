@@ -89,7 +89,7 @@ const PALABRAS_CLAVE_PUESTO: Record<string, string[]> = {
   'Gerente administrativo': ['gerente', 'administrativo'],
   'Coordinador de RRHH': ['coordinador', 'rrhh'],
   'Ejecutivo de cuenta operativo': ['ejecutivo', 'cuenta'],
-  'Jefe de Mantenimiento': ['jefe', 'mantenimiento'],
+  'Jefe de Mantenimiento': ['mantenimiento'],
 }
 
 function normalizar(texto: string) {
