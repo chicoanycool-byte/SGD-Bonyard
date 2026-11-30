@@ -101,6 +101,11 @@ const NAV: NavItem[] = [
     ],
   },
   {
+    label: 'Catálogos',
+    soloCoordinador: true,
+    children: [{ href: '/catalogos/clientes', label: 'Clientes y proyectos' }],
+  },
+  {
     label: 'Plan HACCP',
     children: [
       { href: '/reunion-haccp', label: 'Reunión Equipo HACCP' },
