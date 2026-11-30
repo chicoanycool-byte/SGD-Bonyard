@@ -18,6 +18,7 @@ type Recibo = {
   lotes: string | null
   resultado: string
   decision: string | null
+  hora_inicio: string | null
   proyecto: string | null
   cant_documento: number | null
   cant_contada: number | null
@@ -38,6 +39,7 @@ type Carga = {
   lotes: string | null
   embarque: string | null
   montacargas: string | null
+  hora_inicio: string | null
   proyecto: string | null
   cant_documento: number | null
   cant_contada: number | null
@@ -177,14 +179,14 @@ export default async function BitacoraPage({
 
   let qr = supabase
     .from('fsg65_recibos')
-    .select('id, fecha, nave, cliente, proyecto, cant_documento, cant_contada, diferencia, producto, lotes, resultado, decision, desviacion, accion_inmediata, folio_psg02, inspecciono_nombre, verificado_nombre, verificado_en')
+    .select('id, fecha, hora_inicio, nave, cliente, proyecto, cant_documento, cant_contada, diferencia, producto, lotes, resultado, decision, desviacion, accion_inmediata, folio_psg02, inspecciono_nombre, verificado_nombre, verificado_en')
     .gte('fecha', desde)
     .lte('fecha', hasta)
     .order('fecha', { ascending: false })
     .order('creado_en', { ascending: false })
   let qc = supabase
     .from('fsg65_cargas')
-    .select('id, fecha, nave, cliente, proyecto, cant_documento, cant_contada, diferencia, producto, lotes, embarque, montacargas, resultado, desviacion, correccion, folio_psg02, libero_nombre, monitoreo_nombre, verificado_nombre, verificado_en')
+    .select('id, fecha, hora_inicio, nave, cliente, proyecto, cant_documento, cant_contada, diferencia, producto, lotes, embarque, montacargas, resultado, desviacion, correccion, folio_psg02, libero_nombre, monitoreo_nombre, verificado_nombre, verificado_en')
     .gte('fecha', desde)
     .lte('fecha', hasta)
     .order('fecha', { ascending: false })
@@ -258,13 +260,11 @@ export default async function BitacoraPage({
             <details className="rounded-xl border border-[#2296ad]/30 bg-gradient-to-b from-[#2296ad]/10 to-white p-4 shadow-sm">
               <summary className="cursor-pointer text-[13px] font-semibold text-[#142e2b]">+ Nuevo recibo (Sección A)</summary>
               <p className="mt-2 text-[11.5px] text-by-gray-light">
-                Llenar en cada arribo, antes y durante la descarga (FSG-64). C = Cumple, NC = No cumple, NA = No aplica. Cualquier NC o diferencia contra la factura: avisa al Supervisor de almacén, quien avisa al cliente.
+                Llenar en cada arribo (la hora se registra sola al guardar), antes y durante la descarga (FSG-64). C = Cumple, NC = No cumple, NA = No aplica. Cualquier NC o diferencia contra la factura: avisa al Supervisor de almacén, quien avisa al cliente.
               </p>
               <form action={guardarRecibo} className="mt-3 flex flex-col gap-3">
                 <div className="grid gap-2 md:grid-cols-4">
                   <Campo label="Fecha" name="fecha" tipo="date" requerido defecto={hoy} />
-                  <Campo label="Hora inicio" name="hora_inicio" tipo="time" />
-                  <Campo label="Hora término" name="hora_fin" tipo="time" />
                   <Naves />
                   <ClienteProyecto clientes={catClientes} proyectos={catProyectos} />
                   <Campo label="Producto" name="producto" requerido />
@@ -274,7 +274,6 @@ export default async function BitacoraPage({
                   <Campo label="Línea de transporte" name="linea_transporte" />
                   <Campo label="Placas caja" name="placas" />
                   <Campo label="No. sello" name="sello" />
-                  <Campo label="Folio FSP-03" name="folio_fsp03" />
                 </div>
                 <div className="grid gap-2 md:grid-cols-2">
                   <Criterio label="Sello íntegro y coincide con documentos" name="c_sello" />
@@ -324,21 +323,22 @@ export default async function BitacoraPage({
                     <th className="px-3 py-2 text-left">Nave</th>
                     <th className="px-3 py-2 text-left">Cliente / producto / lote</th>
                     <th className="px-3 py-2 text-left">Resultado</th>
-                    <th className="px-3 py-2 text-left">Inspeccionó</th>
+                    <th className="px-3 py-2 text-left">Llenó (usuario)</th>
                     <th className="px-3 py-2 text-left">Verificó SGI</th>
+                    <th className="px-3 py-2 text-left">PDF</th>
                   </tr>
                 </thead>
                 <tbody>
                   {recibos.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-3 py-4 text-center text-by-gray-light">
+                      <td colSpan={7} className="px-3 py-4 text-center text-by-gray-light">
                         Sin recibos en este periodo.
                       </td>
                     </tr>
                   )}
                   {recibos.map((r) => (
                     <tr key={r.id} className="border-t border-black/5 align-top">
-                      <td className="px-3 py-2">{r.fecha}</td>
+                      <td className="px-3 py-2">{r.fecha}{r.hora_inicio ? ' ' + r.hora_inicio.slice(0, 5) : ''}</td>
                       <td className="px-3 py-2">{r.nave}</td>
                       <td className="px-3 py-2">
                         <p className="font-medium text-by-gray-dark">{r.cliente}</p>
@@ -366,6 +366,11 @@ export default async function BitacoraPage({
                       </td>
                       <td className="px-3 py-2 text-by-gray-light">{r.inspecciono_nombre}</td>
                       <td className="px-3 py-2 text-by-gray-light">{r.verificado_en ? r.verificado_nombre + ' · ' + r.verificado_en.slice(0, 10) : 'Pendiente'}</td>
+                      <td className="px-3 py-2">
+                        <Link href={RUTA + '/imprimir/recibo/' + r.id} className="text-by-accent underline">
+                          PDF
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -384,8 +389,6 @@ export default async function BitacoraPage({
               <form action={guardarCarga} className="mt-3 flex flex-col gap-3">
                 <div className="grid gap-2 md:grid-cols-4">
                   <Campo label="Fecha" name="fecha" tipo="date" requerido defecto={hoy} />
-                  <Campo label="Hora inicio" name="hora_inicio" tipo="time" />
-                  <Campo label="Hora término" name="hora_fin" tipo="time" />
                   <Naves />
                   <ClienteProyecto clientes={catClientes} proyectos={catProyectos} />
                   <Campo label="Producto" name="producto" requerido />
@@ -395,8 +398,6 @@ export default async function BitacoraPage({
                   <Campo label="Línea de transporte" name="linea_transporte" />
                   <Campo label="Placas caja" name="placas" />
                   <Campo label="No. sello" name="sello" />
-                  <Campo label="Folio FSP-03 (PCC 1)" name="folio_fsp03" />
-                  <Campo label="No. económico montacargas" name="montacargas" />
                 </div>
                 <div className="grid gap-2 md:grid-cols-2">
                   <Criterio na={false} label="FÍSICO · Tarimas sin desprendimientos (madera, plástico, metal), revisión con lámpara" name="c_fisico_tarimas" />
@@ -438,10 +439,10 @@ export default async function BitacoraPage({
                     <th className="px-3 py-2 text-left">Fecha</th>
                     <th className="px-3 py-2 text-left">Nave</th>
                     <th className="px-3 py-2 text-left">Cliente / producto / embarque</th>
-                    <th className="px-3 py-2 text-left">Montacargas</th>
-                    <th className="px-3 py-2 text-left">PCC 2</th>
-                    <th className="px-3 py-2 text-left">Monitoreó</th>
+                                        <th className="px-3 py-2 text-left">PCC 2</th>
+                    <th className="px-3 py-2 text-left">Llenó (usuario)</th>
                     <th className="px-3 py-2 text-left">Verificó SGI</th>
+                    <th className="px-3 py-2 text-left">PDF</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -454,7 +455,7 @@ export default async function BitacoraPage({
                   )}
                   {cargas.map((c) => (
                     <tr key={c.id} className="border-t border-black/5 align-top">
-                      <td className="px-3 py-2">{c.fecha}</td>
+                      <td className="px-3 py-2">{c.fecha}{c.hora_inicio ? ' ' + c.hora_inicio.slice(0, 5) : ''}</td>
                       <td className="px-3 py-2">{c.nave}</td>
                       <td className="px-3 py-2">
                         <p className="font-medium text-by-gray-dark">{c.cliente}</p>
@@ -478,12 +479,16 @@ export default async function BitacoraPage({
                           </p>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-by-gray-light">{c.montacargas ?? ''}</td>
                       <td className="px-3 py-2">
                         <Resultado r={c.resultado} />
                       </td>
                       <td className="px-3 py-2 text-by-gray-light">{c.monitoreo_nombre}</td>
                       <td className="px-3 py-2 text-by-gray-light">{c.verificado_en ? c.verificado_nombre + ' · ' + c.verificado_en.slice(0, 10) : 'Pendiente'}</td>
+                      <td className="px-3 py-2">
+                        <Link href={RUTA + '/imprimir/carga/' + c.id} className="text-by-accent underline">
+                          PDF
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
