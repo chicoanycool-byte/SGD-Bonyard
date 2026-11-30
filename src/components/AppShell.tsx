@@ -95,7 +95,10 @@ const NAV: NavItem[] = [
   },
   {
     label: 'Auditorías',
-    children: [{ href: '/auditorias', label: 'Ver Auditorías' }],
+    children: [
+      { href: '/auditorias', label: 'Ver Auditorías' },
+      { href: '/auditorias/bitacora-inspeccion', label: 'Bitácora de inspección (FSG-65)' },
+    ],
   },
   {
     label: 'Plan HACCP',
