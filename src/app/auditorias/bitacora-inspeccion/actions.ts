@@ -16,6 +16,10 @@ function falla(hoja: string, msg: string): never {
   redirect(RUTA + '?hoja=' + hoja + '&error=' + encodeURIComponent(msg))
 }
 
+function horaAhora() {
+  return new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false })
+}
+
 function num(fd: FormData, campo: string) {
   const s = String(fd.get(campo) ?? '').trim().replace(',', '.')
   if (s === '') return null
@@ -58,8 +62,7 @@ export async function guardarRecibo(fd: FormData) {
 
   const { error } = await supabase.from('fsg65_recibos').insert({
     fecha,
-    hora_inicio: txt(fd, 'hora_inicio'),
-    hora_fin: txt(fd, 'hora_fin'),
+    hora_inicio: horaAhora(),
     nave,
     cliente,
     producto,
@@ -69,7 +72,6 @@ export async function guardarRecibo(fd: FormData) {
     linea_transporte: txt(fd, 'linea_transporte'),
     placas: txt(fd, 'placas'),
     sello: txt(fd, 'sello'),
-    folio_fsp03: txt(fd, 'folio_fsp03'),
     proyecto: txt(fd, 'proyecto'),
     tarimas_danadas: num(fd, 'tarimas_danadas'),
     cant_documento: cantDoc,
@@ -123,8 +125,7 @@ export async function guardarCarga(fd: FormData) {
 
   const { error } = await supabase.from('fsg65_cargas').insert({
     fecha,
-    hora_inicio: txt(fd, 'hora_inicio'),
-    hora_fin: txt(fd, 'hora_fin'),
+    hora_inicio: horaAhora(),
     nave,
     cliente,
     producto,
@@ -134,8 +135,6 @@ export async function guardarCarga(fd: FormData) {
     linea_transporte: txt(fd, 'linea_transporte'),
     placas: txt(fd, 'placas'),
     sello: txt(fd, 'sello'),
-    folio_fsp03: txt(fd, 'folio_fsp03'),
-    montacargas: txt(fd, 'montacargas'),
     proyecto: txt(fd, 'proyecto'),
     tarimas_danadas: num(fd, 'tarimas_danadas'),
     cant_documento: cantDoc,
