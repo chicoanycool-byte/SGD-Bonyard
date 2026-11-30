@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { requerirUsuario } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
-import ImprimirBoton from '../../ImprimirBoton'
+import ImprimirBoton from '../../../ImprimirBoton'
 
 type Fila = Record<string, string | number | null>
 
