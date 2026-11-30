@@ -72,9 +72,14 @@ export default async function EvaluacionesPage({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[14px] font-medium text-by-gray-dark">Evaluación del desempeño del personal (PRH-02)</p>
           {gestor && (
-            <Link href="/recursos-humanos/evaluaciones/dashboard" className="rounded-md bg-by-primary px-3 py-1.5 text-[12px] text-white">
-              Ver dashboard
-            </Link>
+            <div className="flex gap-2">
+              <Link href="/recursos-humanos/evaluaciones/seguimiento" className="rounded-md bg-gradient-to-r from-[#d99a1f] to-[#f0c05a] px-3 py-1.5 text-[12px] text-white">
+                Seguimiento
+              </Link>
+              <Link href="/recursos-humanos/evaluaciones/dashboard" className="rounded-md bg-by-primary px-3 py-1.5 text-[12px] text-white">
+                Ver dashboard
+              </Link>
+            </div>
           )}
         </div>
 
