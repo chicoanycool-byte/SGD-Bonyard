@@ -36,7 +36,7 @@ export default async function FormacionPage({
   const quien = await requerirUsuario()
   const sp = await searchParams
   const supabase = await createClient()
-  const vista = sp.vista === 'cursos' ? 'cursos' : 'personas'
+  const vista = sp.vista === 'cursos' ? 'cursos' : sp.vista === 'necesidades' ? 'necesidades' : 'personas'
   const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' })
 
   const { data: g } = await supabase.rpc('rrhh_es_gestor')
@@ -77,6 +77,11 @@ export default async function FormacionPage({
     })
     .filter((c) => c.req > 0)
 
+  const { data: nd } = vista === 'necesidades'
+    ? await supabase.from('rrhh_formacion_necesidades').select('id, anio, fecha, tema, nivel, expositor, puestos, prioridad').order('anio', { ascending: false }).order('prioridad', { ascending: true, nullsFirst: false }).order('tema')
+    : { data: [] }
+  const necesidades = (nd ?? []) as { id: string; anio: number; fecha: string | null; tema: string; nivel: string | null; expositor: string | null; puestos: string | null; prioridad: number | null }[]
+
   const tab = (v: string, label: string) => (
     <Link href={RUTA + '?vista=' + v} className={'rounded-md px-3 py-1.5 text-[12px] ' + (vista === v ? 'border border-by-accent bg-white text-by-accent' : 'bg-white text-by-gray-light')}>
       {label}
@@ -104,6 +109,7 @@ export default async function FormacionPage({
         <div className="flex flex-wrap gap-2">
           {tab('personas', 'Por persona')}
           {tab('cursos', 'Por curso')}
+          {tab('necesidades', 'Detección de necesidades (FRH-03)')}
         </div>
 
         {gestor && <RegistrarFormacion cursos={cursos} personas={emps} hoy={hoy} />}
@@ -179,6 +185,34 @@ export default async function FormacionPage({
                     <td className="px-3 py-2">
                       <Barra valor={c.p} />
                     </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {vista === 'necesidades' && (
+          <div className="overflow-x-auto rounded-xl border border-black/5 bg-white shadow-sm">
+            <table className="w-full text-[12px]">
+              <thead>
+                <tr className="bg-[#f4f6f6] text-by-gray-light">
+                  <th className="px-3 py-2 text-left">Año</th>
+                  <th className="px-3 py-2 text-left">Tema</th>
+                  <th className="px-3 py-2 text-left">Nivel</th>
+                  <th className="px-3 py-2 text-left">Expositor sugerido</th>
+                  <th className="px-3 py-2 text-left">Puestos a capacitar</th>
+                  <th className="px-3 py-2 text-left">Prioridad</th>
+                </tr>
+              </thead>
+              <tbody>
+                {necesidades.map((n) => (
+                  <tr key={n.id} className="border-t border-black/5 align-top">
+                    <td className="px-3 py-2">{n.anio}</td>
+                    <td className="px-3 py-2 text-by-gray-dark">{n.tema}</td>
+                    <td className="px-3 py-2">{n.nivel}</td>
+                    <td className="px-3 py-2">{n.expositor}</td>
+                    <td className="px-3 py-2 text-by-gray-light">{n.puestos}</td>
+                    <td className="px-3 py-2">{n.prioridad ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
