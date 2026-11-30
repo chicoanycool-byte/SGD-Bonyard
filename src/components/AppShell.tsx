@@ -22,7 +22,6 @@ const NAV: NavItem[] = [
     children: [
       { href: '/recursos-humanos/descriptivo', label: 'Ver descriptivo' },
       { href: '/recursos-humanos/organigrama', label: 'Organigrama' },
-      { href: '/recursos-humanos/capacitacion', label: 'Capacitación del personal' },
       { href: '/recursos-humanos/plantilla', label: 'Plantilla de personal', soloPuestos: ['Coordinador del SGI', 'Coordinador de RRHH'] },
       { href: '/recursos-humanos/rotacion', label: 'Rotación de personal', soloPuestos: ['Coordinador del SGI', 'Coordinador de RRHH'] },
       { href: '/recursos-humanos/evaluaciones', label: 'Evaluación del desempeño' },

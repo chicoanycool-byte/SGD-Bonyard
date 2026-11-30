@@ -118,7 +118,7 @@ export default function DashboardHome({
                 <ul className="divide-y divide-border-subtle">
                   {misCapacitaciones.map((c) => (
                     <li key={c.id}>
-                      <Link href="/recursos-humanos/capacitacion" className="flex items-center gap-3 py-2 text-sm hover:underline">
+                      <Link href="/recursos-humanos/formacion" className="flex items-center gap-3 py-2 text-sm hover:underline">
                         <span className="min-w-0 flex-1 truncate text-brand-900">{c.titulo}</span>
                         <span className={"shrink-0 text-xs font-medium " + (c.urgente ? "text-status-danger" : "text-brand-gray")}>{c.estado}</span>
                       </Link>

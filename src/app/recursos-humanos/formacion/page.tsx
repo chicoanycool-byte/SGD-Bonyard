@@ -3,7 +3,7 @@ import AppShell from '@/components/AppShell'
 import KpiCard from '@/components/ui/KpiCard'
 import { requerirUsuario } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
-import { registrarFormacion } from './actions'
+import RegistrarFormacion from './RegistrarFormacion'
 
 const RUTA = '/recursos-humanos/formacion'
 const INPUT = 'rounded-md border border-black/10 bg-white px-2 py-1.5 text-[12.5px] text-by-gray-dark'
@@ -106,56 +106,7 @@ export default async function FormacionPage({
           {tab('cursos', 'Por curso')}
         </div>
 
-        {gestor && (
-          <details className="rounded-xl border border-[#2296ad]/30 bg-gradient-to-b from-[#2296ad]/10 to-white p-4 shadow-sm">
-            <summary className="cursor-pointer text-[13px] font-semibold text-[#142e2b]">+ Registrar capacitación</summary>
-            <form action={registrarFormacion} className="mt-3 grid gap-2 md:grid-cols-4">
-              <label className="flex flex-col gap-1 text-[11.5px] text-by-gray-light">
-                Persona
-                <select name="empleado_id" required defaultValue="" className={INPUT}>
-                  <option value="" disabled>
-                    Selecciona
-                  </option>
-                  {emps.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.nombre} ({e.puesto})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1 text-[11.5px] text-by-gray-light">
-                Curso
-                <select name="curso_id" required defaultValue="" className={INPUT}>
-                  <option value="" disabled>
-                    Selecciona
-                  </option>
-                  {cursos.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nombre}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1 text-[11.5px] text-by-gray-light">
-                Fecha
-                <input type="date" name="fecha" required defaultValue={hoy} className={INPUT} />
-              </label>
-              <label className="flex flex-col gap-1 text-[11.5px] text-by-gray-light">
-                Instructor
-                <input name="instructor" className={INPUT} />
-              </label>
-              <label className="flex flex-col gap-1 text-[11.5px] text-by-gray-light md:col-span-3">
-                Observaciones
-                <input name="observaciones" className={INPUT} />
-              </label>
-              <div className="self-end">
-                <button type="submit" className="rounded-md bg-gradient-to-r from-[#2296ad] to-[#3fae7a] px-5 py-2 text-[13px] font-medium text-white shadow-sm">
-                  Guardar
-                </button>
-              </div>
-            </form>
-          </details>
-        )}
+        {gestor && <RegistrarFormacion cursos={cursos} personas={emps} hoy={hoy} />}
 
         {vista === 'personas' && (
           <div className="overflow-x-auto rounded-xl border border-black/5 bg-white shadow-sm">
