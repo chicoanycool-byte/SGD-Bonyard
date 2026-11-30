@@ -26,6 +26,7 @@ const NAV: NavItem[] = [
       { href: '/recursos-humanos/plantilla', label: 'Plantilla de personal', soloPuestos: ['Coordinador del SGI', 'Coordinador de RRHH'] },
       { href: '/recursos-humanos/rotacion', label: 'Rotación de personal', soloPuestos: ['Coordinador del SGI', 'Coordinador de RRHH'] },
       { href: '/recursos-humanos/evaluaciones', label: 'Evaluación del desempeño' },
+      { href: '/recursos-humanos/formacion', label: 'Matriz de formación (FRH-01)' },
       { href: '/recursos-humanos/cargar', label: 'Cargar documentos', soloCoordinador: true },
     ],
   },
