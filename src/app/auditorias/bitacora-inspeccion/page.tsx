@@ -4,6 +4,7 @@ import KpiCard from '@/components/ui/KpiCard'
 import { requerirUsuario } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { guardarRecibo, guardarCarga, guardarVerificacion } from './actions'
+import ClienteProyecto from './ClienteProyecto'
 
 const RUTA = '/auditorias/bitacora-inspeccion'
 const INPUT = 'rounded-md border border-black/10 bg-white px-2 py-1.5 text-[12.5px] text-by-gray-dark'
@@ -17,6 +18,10 @@ type Recibo = {
   lotes: string | null
   resultado: string
   decision: string | null
+  proyecto: string | null
+  cant_documento: number | null
+  cant_contada: number | null
+  diferencia: number | null
   desviacion: string | null
   accion_inmediata: string | null
   folio_psg02: string | null
@@ -33,6 +38,10 @@ type Carga = {
   lotes: string | null
   embarque: string | null
   montacargas: string | null
+  proyecto: string | null
+  cant_documento: number | null
+  cant_contada: number | null
+  diferencia: number | null
   resultado: string
   desviacion: string | null
   correccion: string | null
@@ -101,6 +110,43 @@ function Resultado({ r }: { r: string }) {
   return <span className={'rounded-full px-2 py-0.5 text-[11px] ' + (malo ? 'bg-red-50 text-red-600' : 'bg-[#e6f0ea] text-[#2f7a54]')}>{r}</span>
 }
 
+function Bloques({ carga }: { carga: boolean }) {
+  const doc = carga ? 'orden de salida / remisión' : 'factura / packing list'
+  return (
+    <>
+      <div className="rounded-lg border border-black/10 bg-white p-3">
+        <p className="mb-2 text-[12px] font-semibold text-by-gray-dark">Condición física del producto</p>
+        <div className="grid gap-2 md:grid-cols-2">
+          <Criterio label="Empaque íntegro (sin roturas, golpes ni humedad)" name="c_empaque" />
+          <Criterio label="Tarimas en buen estado (sin quebraduras)" name="c_tarima_estado" />
+          <Criterio label="Sin derrames ni fugas de producto" name="c_sin_derrames" />
+          <Criterio label="Producto, lote y caducidad coinciden con el documento" name="c_producto_coincide" />
+          <Campo label="Tarimas / bultos dañados (cantidad)" name="tarimas_danadas" tipo="number" />
+        </div>
+      </div>
+      <div className="rounded-lg border border-black/10 bg-white p-3">
+        <p className="mb-2 text-[12px] font-semibold text-by-gray-dark">Cantidad contra {doc}</p>
+        <div className="grid gap-2 md:grid-cols-3">
+          <Campo label={'Cantidad según ' + doc} name="cant_documento" tipo="number" />
+          <Campo label="Cantidad contada" name="cant_contada" tipo="number" />
+          <p className="self-end text-[11.5px] text-by-gray-light">Si no coinciden se marca desviación y hay que describirla.</p>
+        </div>
+      </div>
+      {carga && (
+        <div className="rounded-lg border border-black/10 bg-white p-3">
+          <p className="mb-2 text-[12px] font-semibold text-by-gray-dark">Carga correcta</p>
+          <div className="grid gap-2 md:grid-cols-2">
+            <Criterio label="Estiba correcta (altura y cantidad de tarimas)" name="c_estiba" />
+            <Criterio label="Distribución del peso uniforme en la caja" name="c_distribucion" />
+            <Criterio label="Producto amarrado / asegurado" name="c_amarre" />
+            <Criterio label="Sin exceso de peso" name="c_sin_sobrepeso" />
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
 function ultimoDia(mes: string) {
   const [a, m] = mes.split('-').map(Number)
   return new Date(a, m, 0).getDate()
@@ -122,16 +168,23 @@ export default async function BitacoraPage({
   const hasta = mes + '-' + String(ultimoDia(mes)).padStart(2, '0')
   const nave = sp.nave === 'N1' || sp.nave === 'N2' ? sp.nave : ''
 
+  const [{ data: cliData }, { data: proyData }] = await Promise.all([
+    supabase.from('sgd_clientes').select('id, nombre').order('nombre'),
+    supabase.from('sgd_proyectos').select('id, cliente_id, nombre').order('nombre'),
+  ])
+  const catClientes = (cliData ?? []) as { id: string; nombre: string }[]
+  const catProyectos = (proyData ?? []) as { id: string; cliente_id: string; nombre: string }[]
+
   let qr = supabase
     .from('fsg65_recibos')
-    .select('id, fecha, nave, cliente, producto, lotes, resultado, decision, desviacion, accion_inmediata, folio_psg02, inspecciono_nombre, verificado_nombre, verificado_en')
+    .select('id, fecha, nave, cliente, proyecto, cant_documento, cant_contada, diferencia, producto, lotes, resultado, decision, desviacion, accion_inmediata, folio_psg02, inspecciono_nombre, verificado_nombre, verificado_en')
     .gte('fecha', desde)
     .lte('fecha', hasta)
     .order('fecha', { ascending: false })
     .order('creado_en', { ascending: false })
   let qc = supabase
     .from('fsg65_cargas')
-    .select('id, fecha, nave, cliente, producto, lotes, embarque, montacargas, resultado, desviacion, correccion, folio_psg02, libero_nombre, monitoreo_nombre, verificado_nombre, verificado_en')
+    .select('id, fecha, nave, cliente, proyecto, cant_documento, cant_contada, diferencia, producto, lotes, embarque, montacargas, resultado, desviacion, correccion, folio_psg02, libero_nombre, monitoreo_nombre, verificado_nombre, verificado_en')
     .gte('fecha', desde)
     .lte('fecha', hasta)
     .order('fecha', { ascending: false })
@@ -205,7 +258,7 @@ export default async function BitacoraPage({
             <details className="rounded-xl border border-[#2296ad]/30 bg-gradient-to-b from-[#2296ad]/10 to-white p-4 shadow-sm">
               <summary className="cursor-pointer text-[13px] font-semibold text-[#142e2b]">+ Nuevo recibo (Sección A)</summary>
               <p className="mt-2 text-[11.5px] text-by-gray-light">
-                Llenar en cada arribo, antes y durante la descarga (FSG-64). C = Cumple, NC = No cumple, NA = No aplica. Cualquier NC: avisa al Supervisor de almacén, quien avisa al cliente.
+                Llenar en cada arribo, antes y durante la descarga (FSG-64). C = Cumple, NC = No cumple, NA = No aplica. Cualquier NC o diferencia contra la factura: avisa al Supervisor de almacén, quien avisa al cliente.
               </p>
               <form action={guardarRecibo} className="mt-3 flex flex-col gap-3">
                 <div className="grid gap-2 md:grid-cols-4">
@@ -213,7 +266,7 @@ export default async function BitacoraPage({
                   <Campo label="Hora inicio" name="hora_inicio" tipo="time" />
                   <Campo label="Hora término" name="hora_fin" tipo="time" />
                   <Naves />
-                  <Campo label="Cliente" name="cliente" requerido />
+                  <ClienteProyecto clientes={catClientes} proyectos={catProyectos} />
                   <Campo label="Producto" name="producto" requerido />
                   <Campo label="Lote(s)" name="lotes" />
                   <Campo label="Cant. tarimas / bultos" name="cantidad" />
@@ -236,6 +289,7 @@ export default async function BitacoraPage({
                   <Criterio label="Granel: sin humedad ni daño físico" name="c_granel_humedad" />
                   <Criterio label="Granel: sin plagas" name="c_granel_plagas" />
                 </div>
+                <Bloques carga={false} />
                 <div className="grid gap-2 md:grid-cols-2">
                   <label className="flex flex-col gap-1 text-[11.5px] text-by-gray-light md:col-span-2">
                     Descripción de la desviación (obligatoria si hay NC)
@@ -289,9 +343,15 @@ export default async function BitacoraPage({
                       <td className="px-3 py-2">
                         <p className="font-medium text-by-gray-dark">{r.cliente}</p>
                         <p className="text-[11.5px] text-by-gray-light">
+                          {r.proyecto ? r.proyecto + ' · ' : ''}
                           {r.producto}
                           {r.lotes ? ' · ' + r.lotes : ''}
                         </p>
+                        {r.diferencia !== null && r.diferencia !== 0 && (
+                          <p className="mt-1 text-[11.5px] text-red-600">
+                            Diferencia: {r.diferencia} (documento {r.cant_documento}, contado {r.cant_contada})
+                          </p>
+                        )}
                         {r.desviacion && (
                           <p className="mt-1 text-[11.5px] text-red-600">
                             {r.desviacion}
@@ -327,7 +387,7 @@ export default async function BitacoraPage({
                   <Campo label="Hora inicio" name="hora_inicio" tipo="time" />
                   <Campo label="Hora término" name="hora_fin" tipo="time" />
                   <Naves />
-                  <Campo label="Cliente" name="cliente" requerido />
+                  <ClienteProyecto clientes={catClientes} proyectos={catProyectos} />
                   <Campo label="Producto" name="producto" requerido />
                   <Campo label="Lote(s)" name="lotes" />
                   <Campo label="No. tarimas" name="tarimas" />
@@ -344,6 +404,7 @@ export default async function BitacoraPage({
                   <Criterio na={false} label="QUÍMICO · Montacargas sin fugas de aceite hidráulico ni líquido de batería" name="c_quimico" />
                   <Criterio na={false} label="BIOLÓGICO · Producto y tarimas sin plagas" name="c_biologico" />
                 </div>
+                <Bloques carga />
                 <div className="grid gap-2 md:grid-cols-2">
                   <label className="flex flex-col gap-1 text-[11.5px] text-by-gray-light md:col-span-2">
                     Descripción de la desviación (obligatoria si hay NC)
@@ -398,10 +459,16 @@ export default async function BitacoraPage({
                       <td className="px-3 py-2">
                         <p className="font-medium text-by-gray-dark">{c.cliente}</p>
                         <p className="text-[11.5px] text-by-gray-light">
+                          {c.proyecto ? c.proyecto + ' · ' : ''}
                           {c.producto}
                           {c.lotes ? ' · ' + c.lotes : ''}
                           {c.embarque ? ' · ' + c.embarque : ''}
                         </p>
+                        {c.diferencia !== null && c.diferencia !== 0 && (
+                          <p className="mt-1 text-[11.5px] text-red-600">
+                            Diferencia: {c.diferencia} (documento {c.cant_documento}, contado {c.cant_contada})
+                          </p>
+                        )}
                         {c.desviacion && (
                           <p className="mt-1 text-[11.5px] text-red-600">
                             {c.desviacion}
