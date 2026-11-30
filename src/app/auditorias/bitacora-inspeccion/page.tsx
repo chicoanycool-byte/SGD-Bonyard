@@ -367,9 +367,9 @@ export default async function BitacoraPage({
                       <td className="px-3 py-2 text-by-gray-light">{r.inspecciono_nombre}</td>
                       <td className="px-3 py-2 text-by-gray-light">{r.verificado_en ? r.verificado_nombre + ' · ' + r.verificado_en.slice(0, 10) : 'Pendiente'}</td>
                       <td className="px-3 py-2">
-                        <Link href={RUTA + '/imprimir/recibo/' + r.id} className="text-by-accent underline">
+                        <a href={RUTA + '/pdf/recibo/' + r.id} className="text-by-accent underline">
                           PDF
-                        </Link>
+                        </a>
                       </td>
                     </tr>
                   ))}
@@ -485,9 +485,9 @@ export default async function BitacoraPage({
                       <td className="px-3 py-2 text-by-gray-light">{c.monitoreo_nombre}</td>
                       <td className="px-3 py-2 text-by-gray-light">{c.verificado_en ? c.verificado_nombre + ' · ' + c.verificado_en.slice(0, 10) : 'Pendiente'}</td>
                       <td className="px-3 py-2">
-                        <Link href={RUTA + '/imprimir/carga/' + c.id} className="text-by-accent underline">
+                        <a href={RUTA + '/pdf/carga/' + c.id} className="text-by-accent underline">
                           PDF
-                        </Link>
+                        </a>
                       </td>
                     </tr>
                   ))}
