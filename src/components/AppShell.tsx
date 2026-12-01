@@ -127,8 +127,10 @@ const NAV: NavItem[] = [
     label: 'Mantenimiento',
     soloPuestos: ['Gerente de operaciones', 'Coordinador del SGI', 'Auxiliar del SGI', 'Jefe de Mantenimiento'],
     children: [
-      { href: '/mantenimiento/programa', label: 'Programa de Mantenimiento' },
-      { href: '/mantenimiento/limpieza', label: 'Checklist de Limpieza' },
+      { href: '/mantenimiento/programa', label: 'FMT-01 Programa de mantenimiento' },
+      { href: '/mantenimiento/bitacora', label: 'FMT-02 Bitácora de mantenimiento' },
+      { href: '/mantenimiento/verificacion', label: 'FMT-03 Lista de verificación' },
+      { href: '/mantenimiento/limpieza', label: 'FMT-04 Checklist de limpieza' },
     ],
   },
   {
