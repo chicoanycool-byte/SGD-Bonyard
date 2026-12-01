@@ -17,7 +17,7 @@ export default async function ProveedoresPage() {
   const { data: proveedoresData } = await supabase
     .from('proveedores')
     .select(
-      'id, nombre, categoria, producto_servicio, periodicidad, evaluaciones_proveedor(clasificacion, calificacion_pct, fecha_evaluacion)'
+      'id, nombre, categoria, producto_servicio, periodicidad, correo, evaluaciones_proveedor(clasificacion, calificacion_pct, fecha_evaluacion)'
     )
     .eq('estatus', 'activo')
     .order('nombre')
@@ -38,6 +38,7 @@ export default async function ProveedoresPage() {
       categoria: p.categoria as string,
       producto_servicio: p.producto_servicio as string | null,
       periodicidad: p.periodicidad as string,
+      correo: (p as { correo?: string | null }).correo ?? null,
       ultima_clasificacion: ultima?.clasificacion ?? null,
       ultima_calificacion: ultima?.calificacion_pct ?? null,
     }

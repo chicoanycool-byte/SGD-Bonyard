@@ -85,6 +85,7 @@ const NAV: NavItem[] = [
     label: 'Compras',
     children: [
       { href: '/proveedores', label: 'Proveedores (alta y evaluaciones)', soloCoordinador: true },
+      { href: '/proveedores/evaluaciones', label: 'FCO-05 Evaluación continua (hoja)', soloCoordinador: true },
       { href: '/proveedores/evaluacion-inicial', label: 'Evaluación inicial de proveedor', soloCoordinador: true },
       {
         href: '/proveedores/permisos-trabajo',

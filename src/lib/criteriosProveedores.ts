@@ -9,6 +9,8 @@ export const CATEGORIA_LABEL: Record<string, string> = {
   seguros: 'Seguros',
   seguridad: 'Seguridad',
   montacargas: 'Montacargas',
+  capacitacion: 'Capacitación',
+  calibracion: 'Calibración',
 }
 
 export const CRITERIOS_POR_CATEGORIA: Record<string, CriterioConfig[]> = {
@@ -75,6 +77,22 @@ export const CRITERIOS_POR_CATEGORIA: Record<string, CriterioConfig[]> = {
     { nombre: 'Estado y calidad del equipo', peso: 0.3 },
     { nombre: 'Puntualidad y cumplimiento de entrega', peso: 0.2 },
     { nombre: 'Disponibilidad de equipo / flota', peso: 0.1 },
+  ],
+  capacitacion: [
+    { nombre: 'Costos y condiciones de pago', peso: 0.1 },
+    { nombre: 'Servicio y atención al cliente', peso: 0.15 },
+    { nombre: 'Cumplimiento documental / legal-fiscal', peso: 0.15 },
+    { nombre: 'Vigencia de certificación/competencia del instructor y calidad del material didáctico', peso: 0.3 },
+    { nombre: 'Puntualidad y cumplimiento del programa de capacitación', peso: 0.2 },
+    { nombre: 'Disponibilidad de fechas / cupo para agendar el curso', peso: 0.1 },
+  ],
+  calibracion: [
+    { nombre: 'Costos y condiciones de pago', peso: 0.05 },
+    { nombre: 'Servicio y atención al cliente', peso: 0.1 },
+    { nombre: 'Acreditación EMA / PJLA vigente y alcance correcto (si no cumple, el proveedor se rechaza)', peso: 0.3 },
+    { nombre: 'Calidad del certificado (trazabilidad, patrón, antes/después, incertidumbre)', peso: 0.25 },
+    { nombre: 'Cumplimiento del programa de calibración', peso: 0.2 },
+    { nombre: 'Tiempo de entrega del certificado', peso: 0.1 },
   ],
 }
 

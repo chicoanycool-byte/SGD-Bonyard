@@ -286,3 +286,32 @@ export async function enviarRecordatoriosEvaluacion() {
   revalidatePath('/pendientes')
   return enviados
 }
+
+export async function guardarProveedorCampo(id: string, campo: string, valor: string) {
+  const quien = await requerirUsuario()
+  if (!ROLES_GESTION.includes(quien.rol)) throw new Error('No autorizado.')
+  const v = valor.trim()
+  let cambio: Record<string, string | null>
+  if (campo === 'nombre') {
+    if (!v) throw new Error('El nombre no puede quedar vacío.')
+    cambio = { nombre: v }
+  } else if (campo === 'categoria') {
+    const clave = Object.entries(CATEGORIA_LABEL).find(([, l]) => l === v)?.[0] ?? (v in CATEGORIA_LABEL ? v : null)
+    if (!clave) throw new Error('Categoría no válida.')
+    cambio = { categoria: clave }
+  } else if (campo === 'periodicidad') {
+    const p = v.toLowerCase()
+    if (!['bimestral', 'trimestral', 'semestral', 'anual'].includes(p)) throw new Error('Periodicidad no válida.')
+    cambio = { periodicidad: p }
+  } else if (campo === 'producto_servicio') {
+    cambio = { producto_servicio: v || null }
+  } else if (campo === 'correo') {
+    cambio = { correo: v || null }
+  } else {
+    throw new Error('Campo no válido.')
+  }
+  const supabase = await createClient()
+  const { error } = await supabase.from('proveedores').update(cambio).eq('id', id)
+  if (error) throw new Error('No se pudo guardar: ' + error.message)
+  revalidatePath('/proveedores')
+}
